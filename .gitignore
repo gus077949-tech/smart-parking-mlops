@@ -16,3 +16,5 @@ mlruns/
 mlflow.db
 *.pt
 *.onnx
+
+!models/best.onnx
