@@ -9,6 +9,8 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from src.api.detector import ParkingDetector
 from src.api.schemas import FramePredictionResponse, TaskStatusResponse, VideoTaskResponse
 from src.api.worker import analyze_parking_video_task, celery_app
+from src.api.worker import analyze_parking_batch_task, analyze_parking_video_task, celery_app
+
 
 app = FastAPI(
     title="Smart Parking Analytics API",
@@ -99,4 +101,29 @@ def get_video_task_status(task_id: str):
         task_id=task_id,
         status=task_result.status,
         result=task_result.result if task_result.ready() else None
+    )
+
+
+@app.post("/api/v1/parking/{zone_id}/analyze-batch", response_model=VideoTaskResponse, tags=["Batch Queue"])
+async def analyze_parking_batch(zone_id: str, files: list[UploadFile] = File(...)):
+    """Асинхронная обработка пакета изображений (до 50 кадров) через Celery."""
+    if zone_id not in ZONES_CFG:
+        raise HTTPException(status_code=404, detail=f"Парковочная зона '{zone_id}' не найдена")
+
+    saved_paths = []
+    for file in files:
+        safe_name = Path(file.filename).name
+        temp_path = UPLOAD_DIR / f"{uuid.uuid4()}_{safe_name}"
+        with open(temp_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+        saved_paths.append(str(temp_path))
+
+
+    max_cap = ZONES_CFG[zone_id]["max_capacity"]
+    task = analyze_parking_batch_task.delay(saved_paths, zone_id, max_cap)
+
+    return VideoTaskResponse(
+        task_id=task.id,
+        status="PENDING",
+        message=f"Пакет из {len(saved_paths)} изображений поставлен в очередь"
     )

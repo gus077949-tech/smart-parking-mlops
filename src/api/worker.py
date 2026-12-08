@@ -61,3 +61,32 @@ def analyze_parking_video_task(video_path: str, zone_id: str, max_capacity: int)
         "average_free_spots": avg_free,
         "timeline": timeline
     }
+
+@celery_app.task(name="analyze_parking_batch")
+def analyze_parking_batch_task(image_paths: list[str], zone_id: str, max_capacity: int) -> dict:
+    """Фоновая обработка пакета изображений (до 50 кадров) через Celery."""
+    detector = get_detector()
+    results = []
+
+    for idx, img_path in enumerate(image_paths):
+        frame = cv2.imread(img_path)
+        if frame is not None:
+            raw_free, inf_ms = detector.predict_free_spots(frame)
+            free_spots = min(raw_free, max_capacity)
+            results.append({
+                "frame_index": idx + 1,
+                "filename": Path(img_path).name,
+                "free_spots": free_spots,
+                "occupied_spots": max_capacity - free_spots,
+                "inference_ms": round(inf_ms, 1)
+            })
+        Path(img_path).unlink(missing_ok=True)
+
+    avg_free = round(sum(r["free_spots"] for r in results) / len(results), 1) if results else 0
+    return {
+        "zone_id": zone_id,
+        "max_capacity": max_capacity,
+        "processed_images": len(results),
+        "average_free_spots": avg_free,
+        "items": results
+    }
