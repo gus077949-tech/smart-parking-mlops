@@ -2,9 +2,11 @@ import os
 import shutil
 import zipfile
 from pathlib import Path
+
 import requests
 import yaml
 from dotenv import load_dotenv
+
 
 def download_dataset():
     load_dotenv()
@@ -58,7 +60,7 @@ def download_dataset():
         sub_dir.rmdir()
         data_yaml_path = target_dir / "data.yaml"
 
-    with open(data_yaml_path, "r", encoding="utf-8") as f:
+    with open(data_yaml_path, encoding="utf-8") as f:
         data_cfg = yaml.safe_load(f)
 
     data_cfg["path"] = str(target_dir)

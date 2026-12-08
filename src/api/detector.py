@@ -1,7 +1,8 @@
 import json
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+
 import cv2
 import numpy as np
 import onnxruntime as ort
@@ -51,7 +52,7 @@ class ParkingDetector:
 
         # Пишем в JSONL лог
         record = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "free_spots": free_spots,
             "avg_confidence": round(avg_conf, 3),
             "inference_ms": round(elapsed_ms, 2),

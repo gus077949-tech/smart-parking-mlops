@@ -1,9 +1,11 @@
 import glob
 from pathlib import Path
+
 import cv2
 import pandas as pd
 from evidently.legacy.metric_preset import DataDriftPreset
 from evidently.legacy.report import Report
+
 from src.api.detector import ParkingDetector
 
 

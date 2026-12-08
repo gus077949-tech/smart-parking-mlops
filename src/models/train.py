@@ -1,7 +1,9 @@
 import shutil
 from pathlib import Path
+
 import mlflow
 from ultralytics import YOLO, settings
+
 
 def on_epoch_end(trainer):
     """Выводит сводку метрик сразу после завершения каждой эпохи."""

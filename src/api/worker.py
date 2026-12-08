@@ -1,7 +1,9 @@
 import os
 from pathlib import Path
+
 import cv2
 from celery import Celery
+
 from src.api.detector import ParkingDetector
 
 REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")

@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 
+
 class FramePredictionResponse(BaseModel):
     zone_id: str = Field(..., example="north_entrance")
     zone_name: str = Field(..., example="Северный вход (у кинотеатра)")
