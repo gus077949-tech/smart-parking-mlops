@@ -1,0 +1,37 @@
+# --- Этап 1: сборка зависимостей ---
+FROM python:3.11-slim AS builder
+
+WORKDIR /build
+COPY requirements-prod.txt .
+RUN pip install --no-cache-dir --prefix=/install -r requirements-prod.txt
+
+# --- Этап 2: минимальный финальный образ ---
+FROM python:3.11-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libglib2.0-0 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Копируем только готовые пакеты без кэша pip и компиляторов
+COPY --from=builder /install /usr/local
+
+# Копируем код приложения, конфиг и ONNX-модель
+COPY configs/ ./configs/
+COPY src/ ./src/
+COPY models/best.onnx ./models/best.onnx
+
+RUN mkdir -p data/processed/uploads && \
+    useradd -m appuser && \
+    chown -R appuser:appuser /app
+
+USER appuser
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8000/health || exit 1
+
+CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,11 @@
+venv/
+data/
+runs/
+mlruns/
+mlflow.db
+models/*.pt
+.git/
+.dvc/
+__pycache__/
+*.pyc
+.env
