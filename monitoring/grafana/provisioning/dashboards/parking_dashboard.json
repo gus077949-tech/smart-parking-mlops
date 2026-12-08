@@ -1,0 +1,49 @@
+{
+  "title": "Smart Parking MLOps Observability",
+  "uid": "smart-parking-obs",
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "1. Total Processed Frames",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "parking_requests_total", "datasource": { "type": "prometheus", "uid": "prometheus" } }]
+    },
+    {
+      "id": 2, "type": "stat", "title": "2. Current Free Spots",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "parking_free_spots_current", "datasource": { "type": "prometheus", "uid": "prometheus" } }]
+    },
+    {
+      "id": 3, "type": "gauge", "title": "3. Model Avg Confidence",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "fieldConfig": { "defaults": { "min": 0, "max": 1 } },
+      "targets": [{ "expr": "parking_avg_confidence", "datasource": { "type": "prometheus", "uid": "prometheus" } }]
+    },
+    {
+      "id": 4, "type": "stat", "title": "4. Inference Errors",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "parking_errors_total", "datasource": { "type": "prometheus", "uid": "prometheus" } }]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "5. Inference Latency p95 (ms)",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 6 },
+      "targets": [{ "expr": "histogram_quantile(0.95, rate(parking_inference_ms_bucket[1m]))", "datasource": { "type": "prometheus", "uid": "prometheus" } }]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "6. Frame Brightness (Camera Light)",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 6 },
+      "targets": [{ "expr": "parking_frame_brightness", "datasource": { "type": "prometheus", "uid": "prometheus" } }]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "7. Frame Sharpness (Blur Anomaly)",
+      "gridPos": { "x": 0, "y": 10, "w": 12, "h": 6 },
+      "targets": [{ "expr": "parking_frame_sharpness", "datasource": { "type": "prometheus", "uid": "prometheus" } }]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "8. Frame Contrast",
+      "gridPos": { "x": 12, "y": 10, "w": 12, "h": 6 },
+      "targets": [{ "expr": "parking_frame_contrast", "datasource": { "type": "prometheus", "uid": "prometheus" } }]
+    }
+  ]
+}

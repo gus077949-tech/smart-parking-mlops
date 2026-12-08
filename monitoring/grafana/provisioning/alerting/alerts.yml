@@ -1,0 +1,35 @@
+﻿apiVersion: 1
+groups:
+  - orgId: 1
+    name: CameraAnomalyAlerts
+    folder: ParkingAlerts
+    interval: 10s
+    rules:
+      - uid: low-brightness-alert
+        title: Camera Blackout / Low Brightness Anomaly
+        condition: C
+        for: 0s
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: parking_frame_brightness
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: lt, params: [40] }
+              refId: C
+        annotations:
+          summary: "Аномалия видеопотока: критически низкая яркость кадра (< 40)!"

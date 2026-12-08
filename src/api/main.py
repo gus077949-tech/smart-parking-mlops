@@ -10,6 +10,8 @@ from src.api.detector import ParkingDetector
 from src.api.schemas import FramePredictionResponse, TaskStatusResponse, VideoTaskResponse
 from src.api.worker import analyze_parking_video_task, celery_app
 from src.api.worker import analyze_parking_batch_task, analyze_parking_video_task, celery_app
+from prometheus_client import make_asgi_app
+
 
 
 app = FastAPI(
@@ -17,6 +19,9 @@ app = FastAPI(
     description="Сервис мониторинга свободных парковочных мест у ТЦ (YOLOv8 ONNX + Celery)",
     version="1.0.0"
 )
+
+app.mount("/metrics", make_asgi_app())
+
 
 # Загружаем справочник парковок и инициализируем детектор при старте
 with open("configs/parking_zones.yaml", "r", encoding="utf-8") as f:
