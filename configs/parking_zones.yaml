@@ -1,0 +1,10 @@
+parking_zones:
+  north_entrance:
+    name: "Северный вход (у кинотеатра)"
+    max_capacity: 150
+  south_entrance:
+    name: "Южный вход (у гипермаркета)"
+    max_capacity: 220
+  underground_p1:
+    name: "Подземный паркинг, уровень -1"
+    max_capacity: 300
